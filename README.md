@@ -1,72 +1,56 @@
-
 <div align="center">
 
-# ☢️ BodyaSync-Server (The Engine Room)
+# BodyaSync-Server
 
-<!-- BADGES -->
 ![Status](https://img.shields.io/badge/STATUS-OPERATIONAL-green?style=for-the-badge&logo=server)
 ![Python](https://img.shields.io/badge/CORE-PYTHON_3.10+-yellow?style=for-the-badge&logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FRAMEWORK-FASTAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
 ![Telegram](https://img.shields.io/badge/MODULE-TELEGRAM_USERBOT-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white)
 ![AI](https://img.shields.io/badge/AI-OLLAMA_%2B_HUGGINGFACE-purple?style=for-the-badge&logo=openai)
 
-<h3>The Brain. The Muscle. The Vault.</h3>
-<p>This is the backend beast that powers the <p>
-This is the tactical client that completes the ecosystem. It connects seamlessly with 
-<a href="https://github.com/Bogdan8266/BodyaSync-Compose">BodyaSync-Compose</a>, replaces the fallen 
-<a href="https://github.com/Bogdan8266/BodyaSync-Server">BodyaSync-Server</a>, Backend
-<a href="https://github.com/Bogdan8266/BodyaSync-Gallery"><s>BodyaSync-Gallery(Flutter)</s></a>, 
-and is the frontend for the <b><a href="https://github.com/Bogdan8266/BodyaGram">BodyaGram App</a></b>.
+<p>
+A lightweight, high-performance Python/FastAPI media processing backend designed for the BodyaSync self-hosted ecosystem.
 </p>
 
 </div>
 
 ---
 
-## 💀 Mission Briefing
+## Overview & Ecosystem Architecture
 
-This isn't just a file server. It's a highly optimized media processing unit designed to run on anything from a high-end rack server to a Raspberry Pi in a shoebox.
+**BodyaSync-Server** serves as the core backend for the BodyaSync media platform. It powers the Jetpack Compose Android client ([BodyaSync-Compose](https://github.com/Bogdan8266/BodyaSync-Compose)) and integrates directly with the custom Telegram Android fork ([BodyaGram](https://github.com/Bogdan8266/BodyaGram)), replacing the deprecated Flutter client ([BodyaSync-Gallery](https://github.com/Bogdan8266/BodyaSync-Gallery)).
 
-It handles the dirty work: compressing images, managing storage, generating AI memories, and "smuggling" files directly into Telegram so your phone doesn't have to lifting a finger.
-
----
-
-## 💥 Heavy Artillery (Features)
-
-### 1. 🤫 RAM Cache (Stealth Mode)
-Your hard drives make noise and eat power. We hate that.
-*   **The Solution:** This server loads thumbnails and metadata directly into **RAM**.
-*   **The Result:** Your HDDs stay parked (sleeping). Browsing the gallery is silent and instant. We only wake up the drives when you actually download a full-size original.
-
-### 2. ⚡ Aggressive Compression
-*   **Photos:** Converted to **WebP**. Quality 70-75%. Size ~5-10KB.
-*   **Videos:** FFmpeg generates instant snapshots.
-*   **Network:** Optimized so you can browse 10,000 photos over a weak 3G connection without lagging.
-
-### 3. 🤖 AI Memories & Collages
-It doesn't just store files; it *remembers*.
-*   **Captioning:** Uses Gradio/HuggingFace to see what's in your photos.
-*   **Storytelling:** Uses **Ollama** to write nostalgic, warm descriptions in Ukrainian (or any language configured).
-*   **Collages:** Auto-generates backgrounds based on dominant colors and stitches photos together.
-
-### 4. ✈️ The Telegram Smuggler
-Integrated **Telethon Userbot**.
-*   You click a button in the app.
-*   The server grabs the file from the disk.
-*   The server sends it directly to your Telegram chat.
-*   **Zero data usage on your phone.**
-
-### 5. 🎥 Video "Fast Start"
-Automatically moves the `moov` atom to the beginning of MP4 files. This means videos start playing *immediately* while streaming, no buffering required.
+Engineered for efficiency on low-end hardware (such as single-board computers or legacy home servers), the service offloads storage, media transcoding, and metadata indexing from mobile devices to a centralized host.
 
 ---
 
-## 🛠 Loadout (Prerequisites)
+## Core Features
 
-Before you deploy, you need the right tools.
+### 1. In-Memory Thumbnail Caching
+To minimize hard drive wear, power consumption, and acoustic noise, the server loads generated thumbnails and `metadata.json` directly into system RAM. Gallery browsing remains instantaneous without spinning up mechanical drives; physical disk reads occur only when full-resolution originals are requested.
 
-### System Requirements (Linux/Ubuntu/Debian)
-You need **FFmpeg** for video processing. Don't skip this, or the server will jam.
+### 2. Aggressive Media Compression
+* **Images:** Automatically converted to WebP format at 70–75% quality, reducing preview sizes to approximately 5–10 KB.
+* **Videos:** FFmpeg extracts static preview frames on ingestion.
+* **Low-Bandwidth Optimization:** Allows smooth scrolling through large libraries (10,000+ items) even over constrained mobile connections.
+
+### 3. Local AI Memories & Collages
+* **Image Captioning:** Uses Gradio/HuggingFace models to analyze and describe photo contents.
+* **Narrative Generation:** Integrates with a local **Ollama** instance to generate contextual memory descriptions (configured for Ukrainian or custom languages).
+* **Automated Collages:** Extracts dominant color palettes to generate matching backgrounds and composites photo sets.
+
+### 4. Direct Telegram Userbot Integration
+Built on **Telethon**, the server acts as a direct upload relay. When triggered from BodyaGram or BodyaSync-Compose, the backend reads the requested original file from local storage and uploads it straight to the target Telegram chat—eliminating mobile data usage and local device storage overhead.
+
+### 5. Streaming Optimization ("Fast Start")
+Automatically relocates the `moov` atom to the beginning of MP4 containers via FFmpeg, enabling immediate video playback during HTTP streaming without full-file buffering.
+
+---
+
+## Prerequisites
+
+### System Dependencies (Debian/Ubuntu)
+FFmpeg and standard image processing libraries are required for media transcoding and frame extraction:
 
 ```bash
 sudo apt update
@@ -74,58 +58,55 @@ sudo apt install ffmpeg libsm6 libxext6 -y
 ```
 
 ### Python Dependencies
-Install the required libraries.
+Python 3.10 or higher is required. Install the dependencies using `requirements.txt`:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-*(If you don't have a `requirements.txt` yet, copy the one at the bottom of this README).*
+*(If `requirements.txt` is not present, see the dependency list below).*
 
 ---
 
-## ⚙️ Configuration (.env)
+## Configuration
 
-This server needs credentials to talk to Telegram. Create a file named `.env` in the root directory.
+Create a `.env` file in the project root directory to configure your Telegram API credentials (obtained from [my.telegram.org](https://my.telegram.org/apps)):
 
-**File:** `.env`
 ```ini
-# Get these from https://my.telegram.org/apps
 API_ID=123456
 API_HASH=abcdef1234567890
 
-# Optional: Adjust if needed, but the code handles defaults
+# Optional network overrides (defaults shown)
 # HOST=0.0.0.0
 # PORT=8000
 ```
 
-> **Warning:** Never commit your `.env` file to GitHub. That's how you get hacked.
+> **Security Note:** Ensure `.env` and any generated `.session` files are listed in `.gitignore` and never committed to version control.
 
 ---
 
-## 🚀 Launch Sequence
+## Deployment
 
-Fire up the engine. We use `uvicorn` as the ASGI server.
+Start the ASGI server using `uvicorn`:
 
 ```bash
-# Standard Launch
+# Production / Standard Launch
 uvicorn server:app --host 0.0.0.0 --port 8000
 
-# For Development (Auto-reload)
+# Development (with auto-reload)
 uvicorn server:app --host 0.0.0.0 --port 8000 --reload
 ```
 
-Once running, the server will:
-1.  Connect to Telegram (you might need to enter a code in the terminal on first run).
-2.  Scan your storage (`/mnt/storage`).
-3.  Load the RAM cache.
-4.  Wait for orders.
+### Initialization Sequence
+Upon startup, the server executes the following steps:
+1. Authenticates the Telethon Userbot session (interactive terminal confirmation is required on the first run).
+2. Scans the target storage directory (`/mnt/storage`).
+3. Populates the in-memory thumbnail and metadata cache.
+4. Begins listening for incoming client API requests.
 
 ---
 
-## 📦 Requirements.txt (Copy/Paste)
-
-Create a `requirements.txt` file and paste this list of ammo:
+## Dependencies (`requirements.txt`)
 
 ```text
 fastapi
@@ -143,29 +124,27 @@ pydantic
 
 ---
 
-## 📂 File Structure
+## Directory Structure
 
-The server expects a specific directory structure. It will try to create it, but keep this in mind:
+The application expects the following layout and will initialize missing subdirectories automatically:
 
 ```text
 /
-├── server.py           # The Brain
-├── .env                # Credentials
-├── assets/             # Fonts, frames, resources
-└── /mnt/storage/       # YOUR DATA (Mount your HDD here)
-    ├── originals/      # Full resolution photos/videos
-    ├── thumbnails/     # Generated WebP previews
-    ├── memories/       # AI generated stories
-    ├── music/          # Music for memories
-    └── metadata.json   # Cache file
+├── server.py               # Main FastAPI application and background workers
+├── .env                    # Environment variables and API credentials
+├── assets/                 # Static resources (fonts, collage frames)
+└── /mnt/storage/           # Persistent media mount point
+    ├── originals/          # Full-resolution photos and videos
+    ├── thumbnails/         # Generated WebP previews
+    ├── memories/           # AI-generated stories and collages
+    ├── music/              # Background audio tracks for memories
+    └── metadata.json       # Persistent media index
 ```
 
 ---
 
 <div align="center">
 
-**⚠️ SYSTEM STATUS: CLASSIFIED ⚠️**
-*Built for speed. Optimized for low-end hardware. 
-No warranties. Use at your own risk.*
+*Optimized for low-power self-hosted hardware. Provided as-is without warranty.*
 
 </div>
